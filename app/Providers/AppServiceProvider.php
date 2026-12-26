@@ -7,6 +7,7 @@ use App\Models\SiteBridgeKey;
 use App\SiteBridge\LockDirectiveSigner;
 use App\Support\WindowsSafeFilesystem;
 use BezhanSalleh\PanelSwitch\PanelSwitch;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -34,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        FilamentTimezone::set(config('app.display_timezone'));
+
         $this->configurePanelSwitch();
         $this->guardSigningKey();
         $this->configureRateLimiting();

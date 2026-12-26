@@ -53,7 +53,7 @@ final class Invoice extends Model
      */
     public static function nextNumber(): string
     {
-        $year = now()->format('Y');
+        $year = today(config('app.display_timezone'))->format('Y');
 
         // Zero-padded to 3, so lexical max equals numeric max within a year.
         $latest = self::query()->where('number', 'like', "INV-{$year}-%")->max('number');
@@ -78,7 +78,7 @@ final class Invoice extends Model
             'client_id' => $client->id,
             'website_id' => $website?->id,
             'number' => self::nextNumber(),
-            'issue_date' => today(),
+            'issue_date' => today(config('app.display_timezone')),
             'due_date' => self::defaultDueDate(),
             'status' => InvoiceStatus::Draft,
         ], $attributes));
@@ -86,7 +86,7 @@ final class Invoice extends Model
 
     public static function defaultDueDate(): CarbonInterface
     {
-        return today()->addDays(BillingIdentity::paymentTermsDays() ?: self::FALLBACK_PAYMENT_TERMS_DAYS);
+        return today(config('app.display_timezone'))->addDays(BillingIdentity::paymentTermsDays() ?: self::FALLBACK_PAYMENT_TERMS_DAYS);
     }
 
     /**

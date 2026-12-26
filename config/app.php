@@ -68,6 +68,13 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | What a reader sees, and which day it is for an invoice. Storage stays in
+    | UTC, so existing rows keep their meaning and the hour that repeats when
+    | summer time ends cannot make a client site look offline.
+    */
+    'display_timezone' => 'Europe/Amsterdam',
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

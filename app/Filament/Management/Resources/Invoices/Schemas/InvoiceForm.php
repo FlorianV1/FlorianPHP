@@ -49,7 +49,7 @@ final class InvoiceForm
                                 ->unique(ignoreRecord: true)
                                 ->maxLength(255),
                             DatePicker::make('issue_date')
-                                ->default(now())
+                                ->default(fn (): CarbonInterface => today(config('app.display_timezone')))
                                 ->required(),
                             DatePicker::make('due_date')
                                 ->default(fn (): CarbonInterface => Invoice::defaultDueDate())

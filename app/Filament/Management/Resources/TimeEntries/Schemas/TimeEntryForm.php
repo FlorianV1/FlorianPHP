@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Management\Resources\TimeEntries\Schemas;
 
 use App\Models\Website;
+use Carbon\CarbonInterface;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -35,7 +36,7 @@ final class TimeEntryForm
                                 ->all())
                             ->placeholder('— none —'),
                         DatePicker::make('work_date')
-                            ->default(today())
+                            ->default(fn (): CarbonInterface => today(config('app.display_timezone')))
                             ->required(),
                         TextInput::make('hours')
                             ->numeric()

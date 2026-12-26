@@ -178,3 +178,14 @@ it('does not require a KvK number for any regime', function () {
         ->call('save')
         ->assertHasNoFormErrors();
 });
+
+it('dates and numbers an invoice by the Dutch calendar', function () {
+    // 00:30 on New Year's Day in Amsterdam is still last year in UTC.
+    $this->travelTo('2026-12-31 23:30:00');
+
+    $invoice = Invoice::openDraftFor(Client::factory()->create())->refresh();
+
+    expect($invoice->number)->toBe('INV-2027-001')
+        ->and($invoice->issue_date->toDateString())->toBe('2027-01-01')
+        ->and($invoice->due_date->toDateString())->toBe('2027-01-15');
+});

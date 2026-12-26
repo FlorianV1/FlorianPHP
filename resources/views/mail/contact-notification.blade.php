@@ -40,7 +40,7 @@
         <hr class="divider">
 
         <div class="footer">
-            Received {{ $contactMessage->created_at->format('d M Y \a\t H:i') }}
+            Received {{ $contactMessage->created_at->timezone(config('app.display_timezone'))->format('d M Y \a\t H:i') }}
         </div>
     </div>
 </body>
