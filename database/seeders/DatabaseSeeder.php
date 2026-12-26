@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         // Portfolio content
         $this->call(ProfileSeeder::class);
         $this->call(SkillSeeder::class);
+        $this->call(ServiceSeeder::class);
         $this->call(ProjectSeeder::class);
         $this->call(ExperienceSeeder::class);
         $this->call(NowItemSeeder::class);
