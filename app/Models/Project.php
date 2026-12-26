@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Project extends Model
@@ -38,14 +37,14 @@ class Project extends Model
     ];
 
     protected $casts = [
-        'started_at'    => 'date',
-        'finished_at'   => 'date',
-        'is_ongoing'    => 'boolean',
-        'is_featured'   => 'boolean',
-        'is_posted'     => 'boolean',
-        'languages'     => 'array',
-        'tech_stack'    => 'array',
-        'screenshots'   => 'array',
+        'started_at' => 'date',
+        'finished_at' => 'date',
+        'is_ongoing' => 'boolean',
+        'is_featured' => 'boolean',
+        'is_posted' => 'boolean',
+        'languages' => 'array',
+        'tech_stack' => 'array',
+        'screenshots' => 'array',
     ];
 
     public function getRouteKeyName(): string
@@ -74,7 +73,7 @@ class Project extends Model
                 ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
                 ->exists()
         ) {
-            $slug = $base . '-' . $n++;
+            $slug = $base.'-'.$n++;
         }
 
         return $slug;
@@ -128,15 +127,8 @@ class Project extends Model
         return $query->where('is_featured', true);
     }
 
-    /**
-     * Order projects by the "order" column if it exists, otherwise by created_at.
-     */
     public function scopeOrdered($query)
     {
-        if (Schema::hasColumn($this->getTable(), 'order')) {
-            return $query->orderBy('order');
-        }
-
-        return $query->orderBy('created_at', 'desc');
+        return $query->orderBy('order');
     }
 }
