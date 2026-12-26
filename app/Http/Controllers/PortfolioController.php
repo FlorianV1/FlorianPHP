@@ -217,13 +217,18 @@ class PortfolioController extends Controller
             return true;
         }
 
-        // 3. Content signals — this form is for a human to reach out; real
-        //    messages almost never carry links. Spam here always does.
+        // 3. Content signals — a customer may well name their current site, so
+        //    a link or two is fine. A pile of links, a link in the name, or a
+        //    domain ending that only ever shows up in blasts is not.
         $message = (string) ($data['message'] ?? '');
         $name    = (string) ($data['name'] ?? '');
 
-        $linkCount = preg_match_all('~https?://|www\.|\b[a-z0-9-]+\.(link|top|xyz|shop|club|online|site|casino|bet|win|loan)\b~i', $message . ' ' . $name);
-        if ($linkCount >= 1) {
+        $linkPattern = '~(?:https?://|www\.)\S+~i';
+        if (preg_match_all($linkPattern, $message) > 2 || preg_match($linkPattern, $name)) {
+            return true;
+        }
+
+        if (preg_match('~\b[a-z0-9-]+\.(link|top|xyz|casino|bet|win|loan)\b~i', $message . ' ' . $name)) {
             return true;
         }
 

@@ -69,6 +69,28 @@ it('quarantines messages containing links', function () {
     Mail::assertNothingSent();
 });
 
+it('accepts a customer who names their current website', function (string $message) {
+    submit(['message' => $message]);
+
+    expect(ContactMessage::count())->toBe(1);
+    Mail::assertSent(ContactNotification::class);
+})->with([
+    'Our current website is https://www.bakkerij.nl, can you rebuild it for us?',
+    'Kunnen jullie onze site bakkerij.online opnieuw bouwen voor ons?',
+    'We like https://example.com and www.example.org, can you make something similar?',
+]);
+
+it('quarantines link blasts', function (array $overrides) {
+    submit($overrides);
+
+    expect(ContactMessage::onlySpam()->count())->toBe(1);
+    Mail::assertNothingSent();
+})->with([
+    'many links' => [['message' => 'See https://a.example https://b.example https://c.example']],
+    'spam domain' => [['message' => 'Click cheap-stuff.xyz now']],
+    'link in the name' => [['name' => 'Visit https://a.example']],
+]);
+
 it('quarantines spam keywords without a link', function () {
     submit(['message' => 'Win a huge jackpot at our casino today!'])
         ->assertSessionHas('contact_success');
