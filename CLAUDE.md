@@ -19,6 +19,26 @@ company for SMBs".
 
 ## Toolchain — read this before running anything
 
+### WSL / Lerd (current)
+
+Work happens in WSL at `~/Lerd/florianphp`, served by Lerd at `http://florianphp.test`. PHP and
+MySQL run in containers, so the database host is `lerd-mysql`, not `127.0.0.1`.
+
+```bash
+lerd artisan <cmd> --no-interaction
+lerd composer <cmd>
+npm run build
+podman exec -w "$PWD" lerd-php85-fpm php vendor/bin/pint --dirty
+podman exec -w "$PWD" lerd-php85-fpm php -d memory_limit=1G vendor/bin/pest --compact
+```
+
+The full suite needs more than PHP's default 128 MB. If `vite` or `pint` reports "Permission
+denied", the files were copied from Windows: `chmod +x node_modules/.bin/* vendor/bin/*`.
+
+The GitHub repo is public: never commit the names or details of unlaunched client projects.
+
+### Windows / Herd
+
 This site is isolated to PHP **8.5** in Herd, but the Forge server runs **8.4.15**, and
 `composer.json` requires `^8.4` so both work. `config.platform.php` is pinned to `8.4.15`, so
 Composer resolves against the production version — a dependency needing 8.5 can never be locked

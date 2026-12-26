@@ -160,3 +160,12 @@ it('emits a single h1', function () {
 
     expect($matches[0])->toHaveCount(1);
 });
+
+it('hands the hero terminal its data as valid javascript', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    preg_match('~window\._heroProfile = (.*?);\s*</script>~s', $html, $m);
+
+    expect($m[1])->not->toContain('&quot;')
+        ->and($m[1])->toContain('Software Developer');
+});

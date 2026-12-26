@@ -18,6 +18,7 @@
     'seoType' => 'website',
     'seoImage' => null,
     'seoPerson' => null,
+    'seoSchema' => null,
 ])
 
 @php
@@ -39,7 +40,7 @@
 @endphp
 
     <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="{{ app()->getLocale() }}" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -50,6 +51,7 @@
         :type="$seoType"
         :image="$seoImage"
         :person="$seoPerson"
+        :schema="$seoSchema"
     />
 
     {{-- Bugsnag: only when a browser key is configured --}}
@@ -74,14 +76,6 @@
     {{-- Home-screen icon: always the mark, never the CMS favicon (which is
          sized for a browser tab and would look rough at 180px). --}}
     <link rel="apple-touch-icon" href="{{ asset('images/brand/apple-touch-icon.png') }}">
-
-    {{-- Fonts --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
-        rel="stylesheet"
-    >
 
     {{-- Compiled stylesheet (Tailwind + portfolio components).
          CSS only — the portfolio ships no bundled JS, and resources/js/app.js
@@ -109,7 +103,7 @@
       data-overlay="{{ $overlay }}"
       data-overlay-intensity="{{ $overlayIntensity }}">
 
-<a href="#main" class="skip-link">Skip to content</a>
+<a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
 
 {{-- NAVBAR (reads brand + colors from Settings, links from prop/settings) --}}
 <x-portfolio.navigation

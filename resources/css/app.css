@@ -5,6 +5,25 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* Self-hosted variable fonts (SIL OFL), latin subset. */
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Syne';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../fonts/syne-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /*
 |--------------------------------------------------------------------------
 | Theme
@@ -1576,6 +1595,10 @@ textarea.contact__input {
     align-items: stretch;
 }
 
+.services__grid--pairs {
+    grid-template-columns: 1fr 1fr;
+}
+
 .service-card {
     background: var(--bg2);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1757,9 +1780,11 @@ textarea.contact__input {
 .proj-card__shot {
     display: block;
     width: calc(100% + 3.5rem);
+    max-width: none;
     margin: -1.75rem -1.75rem 1.25rem;
     height: 160px;
     object-fit: cover;
+    object-position: top;
     border-radius: 16px 16px 0 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -1945,6 +1970,14 @@ textarea.contact__input {
 
 .case__body p {
     margin: 0 0 1.25rem;
+}
+
+.case__body ul {
+    list-style: disc;
+}
+
+.case__body ol {
+    list-style: decimal;
 }
 
 .case__body ul,

@@ -7,18 +7,18 @@
             {{-- Left --}}
             <div>
                 <div class="section-head contact__head">
-                    <h2 class="section-head__title">Get in touch</h2>
+                    <h2 class="section-head__title">{{ __('Get in touch') }}</h2>
                     <span class="section-head__slug">/ contact</span>
                 </div>
 
                 <p class="contact__intro">
-                    {{ $profile->contact_intro ?? 'If you want to talk about work, collaboration, or just an idea — I\'m all ears.' }}
+                    {{ trans()->hasForLocale('contact.intro') ? __('contact.intro') : $profile->contact_intro ?? 'If you want to talk about work, collaboration, or just an idea — I\'m all ears.' }}
                 </p>
 
                 {{-- Direct email --}}
                 @if($profile && $profile->email)
                     <div class="contact__direct">
-                        <div class="contact__label">Or email directly</div>
+                        <div class="contact__label">{{ __('Or email directly') }}</div>
                         <a href="mailto:{{ $profile->email }}" class="contact__email">
                             {{ $profile->email }}
                         </a>
@@ -54,7 +54,7 @@
 
                 @if(session('contact_success'))
                     <div class="contact__alert contact__alert--success">
-                        Message sent! I'll get back to you soon.
+                        {{ __('Message sent! I\'ll get back to you soon.') }}
                     </div>
                 @endif
 
@@ -85,27 +85,27 @@
                     <input type="hidden" name="form_ts" value="{{ time() }}">
 
                     <div>
-                        <label for="name" class="contact__field-label">Name</label>
+                        <label for="name" class="contact__field-label">{{ __('Name') }}</label>
                         <input type="text" id="name" name="name" value="{{ old('name') }}" required
                                class="contact__input @error('name') contact__input--invalid @enderror"
                                placeholder="">
                     </div>
 
                     <div>
-                        <label for="email" class="contact__field-label">Email</label>
+                        <label for="email" class="contact__field-label">{{ __('Email') }}</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" required
                                class="contact__input @error('email') contact__input--invalid @enderror">
                     </div>
 
                     <div>
-                        <label for="message" class="contact__field-label">Message</label>
+                        <label for="message" class="contact__field-label">{{ __('Message') }}</label>
                         <textarea id="message" name="message" required
                                   class="contact__input @error('message') contact__input--invalid @enderror">{{ old('message') }}</textarea>
                     </div>
 
                     <div>
                         <button type="submit" class="contact__submit">
-                            Send message
+                            {{ __('Send message') }}
                         </button>
                     </div>
                 </form>

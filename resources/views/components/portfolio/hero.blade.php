@@ -17,16 +17,16 @@
             : ['api-core', 'dashboard', 'portfolio'];
     @endphp
     <script>
-        window._heroProfile = {
-            name:        {{ json_encode(strtolower($profile->name ?? 'florian')) }},
-            displayName: {{ json_encode($profile->name ?? 'Florian') }},
-            role:        {{ json_encode($profile->role ?? 'Software Developer') }},
-            location:    {{ json_encode($profile->location ?? 'Netherlands') }},
-            available:   {{ json_encode($profile->status_available ?? true) }},
-            prompt:      {{ json_encode($prompt) }},
-            promptPath:  {{ json_encode($promptPath) }},
-            projects:    {{ json_encode($heroProjects) }},
-        };
+        window._heroProfile = {{ Illuminate\Support\Js::from([
+            'name' => strtolower($profile->name ?? 'florian'),
+            'displayName' => $profile->name ?? 'Florian',
+            'role' => $profile->role ?? 'Software Developer',
+            'location' => $profile->location ?? 'Netherlands',
+            'available' => $profile->status_available ?? true,
+            'prompt' => $prompt,
+            'promptPath' => $promptPath,
+            'projects' => $heroProjects,
+        ]) }};
     </script>
 
     <div class="hero__wrap">

@@ -2,6 +2,7 @@
 
 use App\Models\Profile;
 use App\Models\Project;
+use App\Models\Settings;
 use App\Models\Testimonial;
 
 beforeEach(function () {
@@ -114,4 +115,12 @@ it('does not link to a case study when there is no body', function () {
     project(['case_study_body' => null]);
 
     $this->get('/')->assertDontSee('Read case study');
+});
+
+it('points the navbar anchors back at the homepage', function () {
+    Settings::set('navbar_links', [['label' => 'Projects', 'url' => '#projects', 'enabled' => true]]);
+
+    $this->get(route('case-study', project()))
+        ->assertSee('href="' . route('home') . '#projects" class="nav-link"', false)
+        ->assertDontSee('href="#projects"', false);
 });
