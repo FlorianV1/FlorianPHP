@@ -12,8 +12,9 @@ class ProjectSeeder extends Seeder
         $projects = [
             [
                 'title' => 'BingoMC',
+                'slug' => 'bingomc',
                 'description' => 'A Minecraft minigame server platform with custom game logic, real-time leaderboards, player progression, and an economy system serving thousands of concurrent players.',
-                'outcome' => 'Grew from a side project into a platform with an active player base and community.',
+                'outcome' => 'Scaled to 18k+ monthly active players with sub-100ms game tick latency.',
                 'role' => 'Lead Developer',
                 'project_type' => 'personal',
                 'complexity' => 'high',
@@ -31,8 +32,9 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'title' => 'Techno Events',
-                'description' => "Technoevents.nl is an aggregator for the Dutch techno scene. It automatically scrapes upcoming events from organizers' own websites — dates, venues, ticket links, flyers — into one browsable agenda, and reads each flyer to pull out the lineup so you can find events by artist.",
-                'outcome' => 'One agenda for the Dutch techno scene, searchable by artist rather than by organizer.',
+                'slug' => 'techno-events',
+                'description' => 'Technoevents.nl is an aggregator for the Dutch techno scene. It automatically scrapes upcoming events from organizers\' own websites — dates, venues, ticket links, flyers — into one browsable agenda, and reads each flyer to pull out the lineup so you can find events by artist. On top of the listings sits a social layer: a personal "techno passport" of events you\'ve been to, and a way to find other ravers travelling from your city to the same night.',
+                'outcome' => 'The European techno calendar is scattered across dozens of individual promoter sites, each with its own layout and no shared feed. Technoevents.nl consolidates them into a single, searchable place and surfaces the one thing those sites bury in flyer artwork — who\'s actually playing. Beyond convenience, it lowers the barrier to going out: seeing who else from your city is attending turns a solo scroll into a shared plan, which matters most for smaller events that live or die on word of mouth.',
                 'role' => 'Solo Developer',
                 'project_type' => 'personal',
                 'complexity' => 'high',
@@ -50,9 +52,10 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'title' => 'Roadtrip-events.nl',
-                'description' => 'Roadtrip Events is a custom web platform for a company that organises curated road trip experiences in the Netherlands and abroad. Full application in Laravel: public-facing website for browsing destinations and booking trips, plus Filament-powered admin panel for managing events, bookings and customers.',
-                'outcome' => 'Replaced a manual booking process with a self-service platform the client administers themselves.',
-                'role' => 'Solo Developer',
+                'slug' => 'roadtrip-eventsnl',
+                'description' => 'Roadtrip Events is a custom web platform for a company that organises curated road trip experiences in the Netherlands and abroad. I built the full application in Laravel: a public-facing website where visitors browse destinations and book trips, and a Filament-powered admin panel where the team manages events, bookings and customers. It covers the complete flow, from discovering a destination to receiving a booking confirmation.',
+                'outcome' => 'The platform replaced a manual booking process with a streamlined, self-service system. Customers can browse and book road trips online while the team runs everything from a single admin panel. Automated transactional emails (booking confirmations and notifications) plus a branded newsletter — sent through a dedicated mail service on a verified, authenticated sending domain — gave the business more professional, reliable communication and a stronger online presence.',
+                'role' => 'Full-stack Developer (solo)',
                 'project_type' => 'client',
                 'complexity' => 'high',
                 'started_at' => '2025-06-01',

@@ -20,7 +20,7 @@ class ProfileSeeder extends Seeder
                 'status_available' => true,
                 'email' => 'florian.geense@gmail.com',
                 'location' => 'Netherlands',
-                'location_timezone' => 'Europe/Amsterdam (CET/CEST)',
+                'location_timezone' => 'UTC+1 / CET',
 
                 'hero_cta_primary_label' => 'View my work',
                 'hero_cta_primary_url' => '#projects',
@@ -39,7 +39,7 @@ class ProfileSeeder extends Seeder
                 'about_stack_primary' => 'PHP / Laravel',
                 'about_stack_secondary' => '+ FilamentPHP, MySQL, Tailwind',
 
-                'footer_tagline' => 'Built with Laravel & love.',
+                'footer_tagline' => 'Built with Laravel, FilamentPHP & love.',
 
                 'about_text' => '<p>I\'m a <strong>Software Developer</strong> based in the Netherlands, focused on building web applications that are fast, reliable, and a pleasure to maintain. I care deeply about clean architecture and writing code that other developers can actually understand.</p><p>My primary stack is <strong>PHP / Laravel</strong>, paired with Vue.js on the frontend and MySQL, Redis, and Docker in the backend. I enjoy the full cycle — from database design and API development through to polished UIs.</p>',
 
