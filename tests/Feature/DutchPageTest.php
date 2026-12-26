@@ -19,7 +19,7 @@ it('serves the landing page in Dutch', function () {
     $this->get('/nl')
         ->assertOk()
         ->assertSee('<html lang="nl"', false)
-        ->assertSee('<link rel="canonical" href="' . route('nl') . '">', false)
+        ->assertSee('<link rel="canonical" href="'.route('nl').'">', false)
         ->assertSee('Verstuur bericht')
         ->assertDontSee('Send message')
         ->assertDontSee('English intro.');
@@ -42,7 +42,7 @@ it('is linked from the homepage and listed in the sitemap', function () {
         ->assertSee('<html lang="en"', false)
         ->assertSee('Send message')
         ->assertSee('English intro.')
-        ->assertSee('href="' . route('nl') . '"', false);
+        ->assertSee('href="'.route('nl').'"', false);
 
     $this->get('/sitemap.xml')->assertSee(route('nl'), false);
 });

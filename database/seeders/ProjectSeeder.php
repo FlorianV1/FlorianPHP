@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Project;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 class ProjectSeeder extends Seeder
 {
@@ -29,6 +30,16 @@ class ProjectSeeder extends Seeder
                 'tech_stack' => ['PHP', 'Laravel', 'MySQL', 'Redis', 'Docker', 'Linux'],
                 'live_url' => 'https://bingomc.net',
                 'code_url' => null,
+                'meta_title' => 'BingoMC — Minecraft bingo server for Java and Bedrock',
+                'meta_description' => 'How BingoMC lets Java and Bedrock players race on one Minecraft bingo server, with live leaderboards, player statistics and a public API.',
+                'screenshots' => ['project-screenshots/bingomc.webp'],
+                'case_study_body' => <<<'HTML'
+                    <p>BingoMC is a Minecraft server where every player gets a card of items to find in survival. The first to complete a row, column or diagonal wins. Java and Bedrock players race in the same games, and nobody has to install a mod.</p>
+                    <h2>What it involves</h2>
+                    <ul><li>Game logic that runs entirely on the server, with a fresh world and a new card for every game</li><li>Public and private games, custom cards, and modes such as lockout bingo</li><li>Player statistics that anyone can look up on the website</li><li>A read-only public API for realtime data and player stats</li></ul>
+                    <h2>My part</h2>
+                    <p>I joined early on and have since worked on the game server, the web backend and the community tooling. That includes the real-time leaderboard, player ranking and economy system. I also handle community management, feature priorities and the roadmap.</p>
+                    HTML,
             ],
             [
                 'title' => 'Techno Events',
@@ -49,6 +60,18 @@ class ProjectSeeder extends Seeder
                 'tech_stack' => ['PHP', 'Laravel', 'MySQL', 'FilamentPHP', 'Livewire'],
                 'live_url' => 'https://technoevents.nl/',
                 'code_url' => null,
+                'meta_title' => 'Techno Events — one agenda for European techno',
+                'meta_description' => 'How Techno Events collects events from organizer websites into one agenda, and reads flyers so you can search by artist. Built with Laravel.',
+                'screenshots' => ['project-screenshots/techno-events.webp'],
+                'case_study_body' => <<<'HTML'
+                    <p>Techno events are announced on dozens of separate organizer websites, each with its own layout. Techno Events collects them into one agenda that you can search by title, artist, city or organizer.</p>
+                    <h2>Collecting the events</h2>
+                    <p>Every source is configured in a Filament admin panel, so most websites need settings rather than new code. Scheduled scrapers read dates, venues, ticket links and flyers. Health checks show when a source stops working, for example after an organizer redesigns their website.</p>
+                    <h2>Making them searchable</h2>
+                    <p>The line-up is often only printed on the flyer. The platform reads the flyer and links the artists it finds to the event. Cities and countries are worked out from the venue, the source and a list of place names.</p>
+                    <h2>For visitors</h2>
+                    <ul><li>Star events to keep them at the top of your list</li><li>Keep a passport of the nights you have been to</li><li>Add an event to Google Calendar</li></ul>
+                    HTML,
             ],
             [
                 'title' => 'Roadtrip-events.nl',
@@ -69,14 +92,93 @@ class ProjectSeeder extends Seeder
                 'tech_stack' => ['FilamentPHP', 'Livewire', 'Laravel', 'mailcoach', 'Laravel Forge'],
                 'live_url' => 'https://roadtrip-events.nl/',
                 'code_url' => null,
+                'meta_title' => 'Roadtrip Events — booking platform built with Laravel',
+                'meta_description' => 'A website, booking system and admin panel for a road trip organiser: online payments, participant management and Google reviews.',
+                'screenshots' => ['project-screenshots/roadtrip-events.webp'],
+                'case_study_body' => <<<'HTML'
+                    <p>Roadtrip Events organises guided road trips in the Netherlands and abroad. The company needed a website that shows the trips and takes the bookings, and an admin panel the team can run without a developer.</p>
+                    <h2>Booking a trip</h2>
+                    <p>Visitors pick a trip, fill in their details and pay online through Stripe. Entering a Dutch licence plate looks up the car, which saves typing. A confirmation email follows, and discount codes are supported.</p>
+                    <h2>Running the trips</h2>
+                    <ul><li>Trips, bookings, customers and participants in one Filament panel</li><li>An Excel export of the participants on a trip</li><li>Email to everyone on a trip, with a log of what was sent</li><li>Homepage texts and photos the team can change themselves</li></ul>
+                    <h2>Reviews and photos</h2>
+                    <p>Google reviews are imported into the website, and visitors can leave a review that is checked before it goes online. Uploaded photos are converted to smaller formats to keep pages fast.</p>
+                    HTML,
+            ],
+            [
+                'title' => 'Roosterradar',
+                'slug' => 'roosterradar',
+                'description' => 'Staff scheduling for small and medium-sized businesses: shifts, availability, shift swaps, leave requests and time registration in one place.',
+                'outcome' => 'In development.',
+                'role' => 'Own product',
+                'project_type' => 'personal',
+                'complexity' => 'high',
+                'started_at' => '2026-12-01',
+                'finished_at' => null,
+                'is_ongoing' => true,
+                'is_featured' => false,
+                'is_posted' => true,
+                'order' => 4,
+                'responsibilities' => null,
+                'languages' => ['PHP'],
+                'tech_stack' => ['Laravel', 'FilamentPHP', 'Horizon', 'MySQL'],
+                'live_url' => null,
+                'code_url' => null,
+                'meta_title' => 'Roosterradar — staff scheduling software in development',
+                'meta_description' => 'Roosterradar brings shifts, availability, leave requests and time registration together for small and medium-sized businesses. Built with Laravel.',
+                'case_study_body' => <<<'HTML'
+                    <p>Roosterradar is my own scheduling product for small and medium-sized businesses. It is in development and not publicly available yet.</p>
+                    <h2>What it covers</h2>
+                    <ul><li>Shifts, shift templates and schedule periods per location</li><li>Availability, qualifications and shift swaps between colleagues</li><li>Leave requests with approval, and time registration</li><li>Calendar feeds for Google Calendar, Outlook and Apple Calendar</li></ul>
+                    <h2>How it is built</h2>
+                    <p>Several companies share one Laravel application, with each company's data kept separate. Managers work in a Filament panel, in Dutch or English. An API and webhooks let other systems connect to it.</p>
+                    HTML,
+            ],
+            [
+                'title' => 'HecticSquad',
+                'slug' => 'hecticsquad',
+                'description' => 'A party game where teams complete challenges, judge each other live and get a recap at the end. Playable in the browser and as an Android app.',
+                'outcome' => 'In development.',
+                'role' => 'Own product',
+                'project_type' => 'personal',
+                'complexity' => 'high',
+                'started_at' => '2026-08-27',
+                'finished_at' => null,
+                'is_ongoing' => true,
+                'is_featured' => false,
+                'is_posted' => true,
+                'order' => 5,
+                'responsibilities' => null,
+                'languages' => ['PHP'],
+                'tech_stack' => ['Laravel', 'Inertia', 'Reverb', 'NativePHP'],
+                'live_url' => null,
+                'code_url' => null,
+                'meta_title' => 'HecticSquad — live party game built with Laravel',
+                'meta_description' => 'HecticSquad is a live party game with teams, challenges and voting, built with Laravel, Reverb and NativePHP for the browser and Android.',
+                'case_study_body' => <<<'HTML'
+                    <p>HecticSquad is a party game for groups. One person hosts a session, friends join with a link, and teams complete challenges that the group or a host judges. It is in development.</p>
+                    <h2>What it does</h2>
+                    <ul><li>Live sessions with a lobby, teams and scores</li><li>Packs of challenges, plus custom challenges written for one session</li><li>Voting by the group, or a host who acts as judge</li><li>A recap with awards at the end of the session</li></ul>
+                    <h2>How it is built</h2>
+                    <p>The game runs on Laravel with Inertia and uses Laravel Reverb for live updates. NativePHP turns the same codebase into an Android app.</p>
+                    HTML,
             ],
         ];
 
+        foreach (glob(__DIR__.'/images/*.webp') as $image) {
+            Storage::disk('public')->put('project-screenshots/'.basename($image), file_get_contents($image));
+        }
+
         foreach ($projects as $data) {
-            Project::updateOrCreate(
-                ['title' => $data['title']],
-                $data
-            );
+            // Keyed on the slug: titles get edited in the panel.
+            $project = Project::firstOrNew(['slug' => $data['slug']]);
+
+            // Never replace screenshots uploaded in the panel.
+            if (filled($project->screenshots)) {
+                unset($data['screenshots']);
+            }
+
+            $project->fill($data)->save();
         }
     }
 }
