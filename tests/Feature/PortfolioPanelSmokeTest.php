@@ -1,7 +1,11 @@
 <?php
 
+use App\Filament\Portfolio\Resources\Messages\MessageResource;
+use App\Filament\Portfolio\Resources\Messages\Pages\ViewMessage;
+use App\Models\ContactMessage;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Livewire\Livewire;
 
 /**
  * Renders every page of the Portfolio panel — the CMS behind this site's own
@@ -49,4 +53,17 @@ it('has exactly two panels, kept separate', function () {
             Filament::getPanel('portfolio')->getResources(),
             Filament::getPanel('management')->getResources(),
         ))->toBeEmpty();
+});
+
+it('opens a quarantined message and moves it to the inbox', function () {
+    $message = ContactMessage::create(['name' => 'Jan', 'email' => 'jan@example.com', 'message' => 'Hi', 'is_spam' => true]);
+
+    $this->get(MessageResource::getUrl('view', ['record' => $message->id], panel: 'portfolio'))->assertOk();
+
+    Livewire::test(ViewMessage::class, ['record' => $message->id])
+        ->callAction('notSpam')
+        ->assertNotified()
+        ->assertActionHidden('notSpam');
+
+    expect(ContactMessage::find($message->id))->not->toBeNull();
 });
