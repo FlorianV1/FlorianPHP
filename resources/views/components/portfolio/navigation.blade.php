@@ -19,7 +19,7 @@
             : $link)
         ->values();
 
-    $statusText = $profile->status_text ?? 'available for projects';
+    $statusText = __($profile->status_text ?? 'available for projects');
 @endphp
 
 <nav class="site-nav" aria-label="Main">

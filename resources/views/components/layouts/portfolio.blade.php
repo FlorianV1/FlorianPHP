@@ -40,7 +40,7 @@
 @endphp
 
     <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="{{ app()->getLocale() }}" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -103,7 +103,7 @@
       data-overlay="{{ $overlay }}"
       data-overlay-intensity="{{ $overlayIntensity }}">
 
-<a href="#main" class="skip-link">Skip to content</a>
+<a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
 
 {{-- NAVBAR (reads brand + colors from Settings, links from prop/settings) --}}
 <x-portfolio.navigation

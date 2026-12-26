@@ -16,6 +16,13 @@ class SitemapController extends Controller
             'priority' => '1.0',
         ]];
 
+        $urls[] = [
+            'loc' => route('nl'),
+            'lastmod' => null,
+            'changefreq' => 'monthly',
+            'priority' => '0.9',
+        ];
+
         foreach (Project::withCaseStudy()->ordered()->get() as $project) {
             $urls[] = [
                 'loc' => route('case-study', $project),

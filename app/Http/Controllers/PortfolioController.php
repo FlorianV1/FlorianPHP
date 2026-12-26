@@ -94,6 +94,23 @@ class PortfolioController extends Controller
     }
 
     /**
+     * Landing page for Dutch business owners. Its own copy, not a translation
+     * of the homepage, so the two are not linked with hreflang.
+     */
+    public function dutch(Request $request)
+    {
+        app()->setLocale('nl');
+
+        $this->trackPageView($request, '/nl');
+
+        return view('nl', [
+            'profile'  => Profile::first(),
+            'projects' => Project::posted()->ordered()->get(),
+            'colors'   => Settings::get('custom_colors', []),
+        ]);
+    }
+
+    /**
      * Case-study page for a single project. There is no `has_case_study` flag —
      * a case study exists exactly when a posted project has a body.
      */
