@@ -95,13 +95,11 @@ final class InvoicesTable
                     Action::make('duplicate')
                         ->icon(Heroicon::OutlinedDocumentDuplicate)
                         ->action(function (Invoice $record) {
-                            $copy = $record->replicate(['paid_at']);
-                            $copy->number = Invoice::nextNumber();
-                            $copy->status = InvoiceStatus::Draft;
-                            $copy->issue_date = today();
-                            $copy->due_date = today()->addDays(14);
-                            $copy->paid_at = null;
-                            $copy->save();
+                            $record->load('client', 'website');
+
+                            // A fresh draft, not a replica: the retainer period may
+                            // be billed once, and sender and VAT follow today's settings.
+                            $copy = Invoice::openDraftFor($record->client, $record->website, ['notes' => $record->notes]);
 
                             $record->lines()->get()->each(function ($line) use ($copy): void {
                                 $copy->lines()->create($line->only(['description', 'quantity', 'unit_price', 'amount']));

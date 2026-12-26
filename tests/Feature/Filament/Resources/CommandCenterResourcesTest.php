@@ -161,7 +161,10 @@ it('transitions an invoice from draft to sent to paid', function () {
 });
 
 it('duplicates an invoice as a new draft', function () {
-    $invoice = Invoice::factory()->create();
+    Settings::set(BillingIdentity::KEY, ['vat_regime' => VatRegime::Standard->value, 'vat_number' => 'NL000000000B00']);
+
+    // A retainer invoice: its period is unique, so it must not be copied.
+    $invoice = Invoice::factory()->for(Retainer::factory())->create(['period_start' => today()]);
     $invoice->lines()->create([
         'description' => 'Line',
         'quantity' => 1,
@@ -180,7 +183,9 @@ it('duplicates an invoice as a new draft', function () {
         ->and($copy->status)->toBe(InvoiceStatus::Draft)
         ->and($copy->number)->not->toBe($invoice->number)
         ->and($copy->lines()->count())->toBe(1)
-        ->and((float) $copy->total)->toBe(121.0);
+        ->and((float) $copy->total)->toBe(121.0)
+        ->and($copy->retainer_id)->toBeNull()
+        ->and($copy->issuer['vat_number'])->toBe('NL000000000B00');
 });
 
 it('only deletes invoices that never went out', function () {
