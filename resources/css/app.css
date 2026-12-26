@@ -1970,6 +1970,14 @@ textarea.contact__input {
     margin: 0 0 1.25rem;
 }
 
+.case__body ul {
+    list-style: disc;
+}
+
+.case__body ol {
+    list-style: decimal;
+}
+
 .case__body ul,
 .case__body ol {
     margin: 0 0 1.25rem;
