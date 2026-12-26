@@ -107,6 +107,9 @@
                         <button type="submit" class="contact__submit">
                             {{ __('Send message') }}
                         </button>
+                        <p class="contact__privacy">
+                            <a href="{{ route(app()->getLocale() === 'nl' ? 'nl.privacy' : 'privacy') }}">{{ __('What happens with your details?') }}</a>
+                        </p>
                     </div>
                 </form>
                 @endunless

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PageView;
 use App\Models\SiteBridgeHeartbeat;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -26,4 +27,5 @@ Schedule::command('bugsnag:sync-errors')->hourly()->withoutOverlapping();
 // Preserve heartbeat history as daily rollups, then prune the raw rows.
 Schedule::command('site-bridge:rollup-heartbeats')->dailyAt('00:15');
 
-Schedule::command('model:prune', ['--model' => [SiteBridgeHeartbeat::class]])->dailyAt('00:30');
+// Page views go after twelve months, as the privacy page promises.
+Schedule::command('model:prune', ['--model' => [SiteBridgeHeartbeat::class, PageView::class]])->dailyAt('00:30');

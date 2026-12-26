@@ -1401,6 +1401,16 @@ textarea.contact__input {
     resize: vertical;
 }
 
+.contact__privacy {
+    margin-top: 0.75rem;
+    font-size: 12px;
+}
+
+.contact__privacy a {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: underline;
+}
+
 .contact__submit {
     font-family: 'JetBrains Mono', monospace;
     font-size: 13px;

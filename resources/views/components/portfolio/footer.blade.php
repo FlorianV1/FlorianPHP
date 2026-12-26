@@ -78,6 +78,8 @@
             <a href="{{ route('nl') }}" hreflang="nl" lang="nl" class="site-footer__social">Website laten maken? (Nederlands)</a>
         @endif
 
+        <a href="{{ route(app()->getLocale() === 'nl' ? 'nl.privacy' : 'privacy') }}" class="site-footer__social">Privacy</a>
+
         <a href="{{ $adminUrl }}" class="site-footer__admin">
             <span class="site-footer__admin-icon" aria-hidden="true">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>

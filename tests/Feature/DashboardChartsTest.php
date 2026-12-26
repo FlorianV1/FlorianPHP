@@ -61,10 +61,10 @@ it('widens the lead buckets when the filter changes', function () {
 });
 
 it('buckets page views by day over the selected span', function () {
-    PageView::create(['page' => '/', 'ip' => '127.0.0.1']);
-    PageView::create(['page' => '/about', 'ip' => '127.0.0.1']);
+    PageView::create(['page' => '/', 'visitor' => 'a']);
+    PageView::create(['page' => '/about', 'visitor' => 'a']);
 
-    PageView::create(['page' => '/', 'ip' => '127.0.0.1'])
+    PageView::create(['page' => '/', 'visitor' => 'a'])
         ->forceFill(['created_at' => now()->subDays(3)->setTime(12, 0)])
         ->save();
 

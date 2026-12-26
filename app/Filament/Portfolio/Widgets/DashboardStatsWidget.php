@@ -28,7 +28,7 @@ class DashboardStatsWidget extends BaseWidget
         $weekViews = PageView::where('created_at', '>=', now()->subWeek())->count();
         $yesterdayViews = PageView::whereDate('created_at', today()->subDay())->count();
 
-        $uniqueVisitors = PageView::distinct('ip')->count('ip');
+        $uniqueVisitors = PageView::distinct('visitor')->count('visitor');
 
         $unreadMessages = ContactMessage::unread()->count();
         $publishedProjects = Project::posted()->count();
@@ -39,7 +39,7 @@ class DashboardStatsWidget extends BaseWidget
 
         return [
             Stat::make('Total Views', number_format($totalViews))
-                ->description('All time page views')
+                ->description('Last 12 months')
                 ->descriptionIcon('heroicon-m-eye')
                 ->color('gray'),
 
@@ -56,7 +56,7 @@ class DashboardStatsWidget extends BaseWidget
                 ->color('primary'),
 
             Stat::make('Unique Visitors', number_format($uniqueVisitors))
-                ->description('Distinct IP addresses')
+                ->description('Counted per day, last 12 months')
                 ->descriptionIcon('heroicon-m-users')
                 ->color('info'),
 

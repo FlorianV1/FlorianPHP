@@ -110,6 +110,18 @@ class PortfolioController extends Controller
         ]);
     }
 
+    public function privacy(Request $request)
+    {
+        if ($request->routeIs('nl.privacy')) {
+            app()->setLocale('nl');
+        }
+
+        return view('privacy', [
+            'profile' => Profile::first(),
+            'colors'  => Settings::get('custom_colors', []),
+        ]);
+    }
+
     /**
      * Case-study page for a single project. There is no `has_case_study` flag —
      * a case study exists exactly when a posted project has a body.
@@ -167,8 +179,7 @@ class PortfolioController extends Controller
 
         PageView::create([
             'page'       => $page,
-            'ip'         => $ip,
-            'user_agent' => substr($ua, 0, 255),
+            'visitor'    => PageView::visitorHash($ip, $ua),
             'referrer'   => mb_substr(mb_scrub((string) $request->header('referer')), 0, 255) ?: null,
         ]);
     }
