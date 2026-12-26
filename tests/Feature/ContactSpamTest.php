@@ -4,7 +4,9 @@ use App\Mail\ContactNotification;
 use App\Models\ContactMessage;
 use App\Models\Profile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 uses(RefreshDatabase::class);
 
@@ -101,6 +103,16 @@ it('quarantines when the name is an email address', function () {
     submit(['name' => 'adriennejdaly@gmail.com'])
         ->assertSessionHas('contact_success');
     expect(ContactMessage::onlySpam()->count())->toBe(1);
+});
+
+it('keeps the message and reports the error when mail is down', function () {
+    Exceptions::fake();
+    Mail::shouldReceive('to')->andThrow(new TransportException('mail is down'));
+
+    submit()->assertRedirect()->assertSessionHas('contact_success');
+
+    expect(ContactMessage::count())->toBe(1);
+    Exceptions::assertReported(TransportException::class);
 });
 
 it('still validates required fields', function () {

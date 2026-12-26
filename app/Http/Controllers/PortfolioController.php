@@ -191,7 +191,9 @@ class PortfolioController extends Controller
         if (! $isSpam) {
             $profile = Profile::first();
             if ($profile && $profile->email) {
-                Mail::to($profile->email)->send(new ContactNotification($contactMessage));
+                // The message is already saved, so a mail failure is ours to
+                // look into, not an error for the visitor.
+                rescue(fn () => Mail::to($profile->email)->send(new ContactNotification($contactMessage)));
             }
         }
 
