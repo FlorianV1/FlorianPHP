@@ -2,11 +2,14 @@
 
 use App\Filament\Management\Pages\BillingSettings;
 use App\Filament\Management\Pages\ManagementDashboard;
+use App\Filament\Management\Resources\Users\Pages\CreateUser;
+use App\Filament\Management\Resources\Users\Pages\EditUser;
 use App\Filament\Management\Widgets\LeadsOverviewWidget;
 use App\Filament\Management\Widgets\LeadsTrendChart;
 use App\Filament\Management\Widgets\RecentLeadsWidget;
 use App\Models\ContactMessage;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Livewire\Livewire;
 
 /**
@@ -103,4 +106,19 @@ it('does not leak management widgets into the website panel', function () {
     $portfolioWidgets = filament()->getPanel('portfolio')->getWidgets();
 
     expect($portfolioWidgets)->not->toContain(LeadsOverviewWidget::class);
+});
+
+it('creates users who can sign in, and never locks out the current one', function () {
+    Filament::setCurrentPanel('management');
+    $me = User::factory()->admin()->create();
+    $this->actingAs($me);
+
+    Livewire::test(CreateUser::class)
+        ->fillForm(['name' => 'Sam', 'email' => 'sam@example.com', 'password' => 'a-Long-Passw0rd!'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(User::query()->where('email', 'sam@example.com')->sole()->is_admin)->toBeTrue();
+
+    Livewire::test(EditUser::class, ['record' => $me->id])->assertFormFieldDisabled('is_admin');
 });
