@@ -14,7 +14,7 @@ company for SMBs".
 | Livewire | 4.x |
 | Tailwind | 4.x, compiled through Vite |
 | Tests | Pest 4 |
-| DB | **MySQL** (`florianphp` on 127.0.0.1:3306) |
+| DB | **MySQL** (`florianphp`; host `lerd-mysql` in WSL, `127.0.0.1:3306` under Herd) |
 | Hosting | Laravel Forge |
 
 ## Toolchain — read this before running anything
@@ -29,10 +29,10 @@ lerd artisan <cmd> --no-interaction
 lerd composer <cmd>
 npm run build
 podman exec -w "$PWD" lerd-php85-fpm php vendor/bin/pint --dirty
-podman exec -w "$PWD" lerd-php85-fpm php -d memory_limit=1G vendor/bin/pest --compact
+podman exec -w "$PWD" lerd-php85-fpm php vendor/bin/pest --compact
 ```
 
-The full suite needs more than PHP's default 128 MB. If `vite` or `pint` reports "Permission
+The memory limit for tests is set in `phpunit.xml`. If `vite` or `pint` reports "Permission
 denied", the files were copied from Windows: `chmod +x node_modules/.bin/* vendor/bin/*`.
 
 The GitHub repo is public: never commit the names or details of unlaunched client projects.
@@ -81,8 +81,8 @@ taken was of the unused SQLite file.
 ## Layout
 
 ```
-app/Filament/Website/     → panel "website" at /website — portfolio content, messages, settings
-app/Filament/Management/  → panel "management" at /management — agency back office (being ported)
+app/Filament/Portfolio/   → panel "portfolio" at /portfolio (default) — content, messages, settings
+app/Filament/Management/  → panel "management" at /management — agency back office
 app/Http/Controllers/     → PortfolioController (public site), SitemapController
 app/Models/               → Profile (singleton), Project, Experience, Skill, NowItem,
                             Service, Testimonial, Stat, Settings (key/value JSON), ContactMessage
@@ -90,15 +90,17 @@ app/Support/SiteBranding  → the single source for name / logo / terminal promp
 resources/views/          → portfolio.blade.php, case-study.blade.php,
                             components/portfolio/* (one component per homepage section)
 resources/css/app.css     → every public-site style; no inline `style=""` in Blade
-resources/css/filament/website/theme.css → shared custom theme for BOTH panels
+resources/css/filament/theme.css → shared custom theme for BOTH panels
 ```
 
 Homepage sections render from the `sections_order` Settings key, one Blade component each.
 Adding a section means: component + `PortfolioController::defaultSectionsOrder()` +
 the `SiteSettings` repeater options.
 
-`Management` panel access is gated on `users.is_admin`; `Website` is open to any authenticated
-user. See `User::canAccessPanel()`.
+Both panels require `users.is_admin`. See `User::canAccessPanel()`.
+
+Dates are stored in UTC; `app.display_timezone` (Europe/Amsterdam) decides what people see and
+which day an invoice gets. Do not change `app.timezone`.
 
 ## Frontend bundling
 
@@ -126,8 +128,9 @@ if the manifest is missing, every page 500s with `Unable to locate file in Vite 
 - Pest. `php artisan test --compact`, filter with `--filter`.
 - `phpunit.xml` pins the test DB to sqlite `:memory:`, so tests never touch MySQL.
 - `tests/Pest.php` applies `RefreshDatabase` to everything in `Feature`.
-- Panel smoke tests (`WebsitePanelSmokeTest`, `ManagementPanelSmokeTest`) render every panel page
+- Panel smoke tests (`PortfolioPanelSmokeTest`, `ManagementPanelSmokeTest`) render every panel page
   — they are what catches a Filament upgrade breaking a resource. Add new resources to them.
+- `packages/site-bridge` has its own suite; GitHub Actions runs both on pushes to `main` and on PRs.
 - Don't delete tests without approval.
 
 ### Debugging a 500 in a test
@@ -136,7 +139,7 @@ Laravel's HTML error renderer OOMs on Filament pages before it prints the messag
 real exception, catch it instead:
 
 ```php
-try { $this->withoutExceptionHandling()->get('/website/projects'); }
+try { $this->withoutExceptionHandling()->get('/portfolio/projects'); }
 catch (\Throwable $e) { echo get_class($e) . ': ' . $e->getMessage(); }
 ```
 
