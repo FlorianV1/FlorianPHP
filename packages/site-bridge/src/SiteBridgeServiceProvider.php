@@ -22,7 +22,7 @@ final class SiteBridgeServiceProvider extends ServiceProvider
     /**
      * Commands that must not run while the site is hard-locked (level 3).
      */
-    private const GUARDED_COMMANDS = ['schedule:run', 'schedule:work', 'queue:work', 'queue:listen'];
+    private const GUARDED_COMMANDS = ['queue:work', 'queue:listen'];
 
     public function register(): void
     {
@@ -46,10 +46,17 @@ final class SiteBridgeServiceProvider extends ServiceProvider
         $this->app->make(Kernel::class)->pushMiddleware(EnforceLock::class);
 
         // Level 3: pause queue daemons (they stop popping jobs on the next
-        // loop) and refuse to start workers or the scheduler.
+        // loop) and refuse to start workers. The scheduler does start, because
+        // the heartbeat that brings the unlock runs on it, but skips the rest.
         Queue::looping(fn (): bool => $this->app->make(LockState::class)->level() < 3);
 
         Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+            if ($event->command === 'schedule:run') {
+                $this->pauseScheduleWhileLocked();
+
+                return;
+            }
+
             if (! in_array($event->command, self::GUARDED_COMMANDS, true)) {
                 return;
             }
@@ -76,6 +83,15 @@ final class SiteBridgeServiceProvider extends ServiceProvider
                     ->everyMinute()
                     ->withoutOverlapping();
             });
+        }
+    }
+
+    private function pauseScheduleWhileLocked(): void
+    {
+        foreach ($this->app->make(Schedule::class)->events() as $task) {
+            if (! str_contains((string) $task->command, 'site-bridge:heartbeat')) {
+                $task->skip(fn (): bool => $this->app->make(LockState::class)->level() >= 3);
+            }
         }
     }
 }

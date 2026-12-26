@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Agency\SiteBridge\Support\LockState;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -83,12 +85,33 @@ it('fails safe to level 0 when the lock table is missing', function () {
 
 // CommandStarting is rerouted from Symfony only in real CLI runs, so the
 // guard is exercised by dispatching the event the way the kernel would.
-it('refuses to start the scheduler and queue workers at level 3', function (string $command) {
+it('refuses to start queue workers at level 3', function (string $command) {
     setLockLevel(3);
 
     expect(fn () => event(new CommandStarting($command, new ArrayInput([]), new NullOutput)))
         ->toThrow(RuntimeException::class, 'locked at level 3');
-})->with(['schedule:run', 'queue:work']);
+})->with(['queue:work', 'queue:listen']);
+
+it('runs only the heartbeat from the scheduler at level 3', function () {
+    $schedule = app(Schedule::class);
+    $schedule->command('site:nightly-job')->everyMinute();
+    $schedule->call(fn (): bool => true)->everyMinute();
+
+    event(new CommandStarting('schedule:run', new ArrayInput([]), new NullOutput));
+
+    $allowed = fn (): array => collect($schedule->events())
+        ->filter(fn (Event $task): bool => $task->filtersPass(app()))
+        ->map(fn (Event $task): string => (string) $task->command)
+        ->values()
+        ->all();
+
+    expect($allowed())->toHaveCount(3);
+
+    // Without the heartbeat the site could never hear that it was unlocked.
+    setLockLevel(3);
+    expect($allowed())->toHaveCount(1)
+        ->and($allowed()[0])->toContain('site-bridge:heartbeat');
+});
 
 it('leaves other commands and lower levels alone', function () {
     setLockLevel(3);

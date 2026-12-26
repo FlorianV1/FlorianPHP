@@ -50,7 +50,7 @@ Enforced by a global middleware that short-circuits at level 0 and fails safe to
 - **0 — Unlocked.** Normal operation.
 - **1 — Deploy gate.** No user-facing effect; `php artisan site-bridge:deploy-check` exits non-zero, so add it as a CI/deploy step.
 - **2 — Maintenance.** Branded 503 for public traffic. Allowlisted paths (`SITE_BRIDGE_LOCK_ALLOW_PATHS`, default `admin*`) and IPs keep working.
-- **3 — Hard kill-switch.** Same as 2, plus queue workers pause and `schedule:run`/`queue:work` refuse to start. Allowlisted admin paths always keep working, and the hub can always lift the lock on the next heartbeat, so every lock is reversible remotely.
+- **3 — Hard kill-switch.** Same as 2, plus queue workers pause, `queue:work` refuses to start and the scheduler skips every task except the heartbeat. Allowlisted admin paths always keep working, and the hub can always lift the lock on the next heartbeat, so every lock is reversible remotely.
 
 ## Business metrics (optional)
 
