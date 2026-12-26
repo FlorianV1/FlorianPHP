@@ -1780,9 +1780,11 @@ textarea.contact__input {
 .proj-card__shot {
     display: block;
     width: calc(100% + 3.5rem);
+    max-width: none;
     margin: -1.75rem -1.75rem 1.25rem;
     height: 160px;
     object-fit: cover;
+    object-position: top;
     border-radius: 16px 16px 0 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
