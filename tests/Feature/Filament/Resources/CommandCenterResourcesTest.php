@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\InvoiceStatus;
+use App\Enums\VatRegime;
 use App\Filament\Management\Resources\Clients\Pages\CreateClient;
 use App\Filament\Management\Resources\Clients\Pages\ListClients;
 use App\Filament\Management\Resources\Clients\Pages\ManageClientActivities;
@@ -22,7 +23,9 @@ use App\Models\Client;
 use App\Models\Contact;
 use App\Models\Invoice;
 use App\Models\Retainer;
+use App\Models\Settings;
 use App\Models\Website;
+use App\Support\BillingIdentity;
 use Filament\Actions\Testing\TestAction;
 
 use function Pest\Livewire\livewire;
@@ -82,6 +85,7 @@ it('renders the website view page', function () {
 });
 
 it('creates an invoice with lines and computes totals', function () {
+    Settings::set(BillingIdentity::KEY, ['vat_regime' => VatRegime::Standard->value, 'vat_number' => 'NL000000000B00']);
     $client = Client::factory()->create();
 
     livewire(CreateInvoice::class)
@@ -108,7 +112,33 @@ it('creates an invoice with lines and computes totals', function () {
     expect($invoice)->not->toBeNull()
         ->and((float) $invoice->subtotal)->toBe(200.0)
         ->and((float) $invoice->vat_amount)->toBe(42.0)
-        ->and((float) $invoice->total)->toBe(242.0);
+        ->and((float) $invoice->total)->toBe(242.0)
+        ->and($invoice->vat_regime)->toBe(VatRegime::Standard)
+        ->and($invoice->issuer['vat_number'])->toBe('NL000000000B00');
+});
+
+it('never charges VAT on a hand-made invoice without a VAT registration', function () {
+    $form = [
+        'client_id' => Client::factory()->create()->id,
+        'lines' => [['description' => 'Work', 'quantity' => 1, 'unit_price' => 100]],
+    ];
+
+    livewire(CreateInvoice::class)
+        ->fillForm([...$form, 'vat_rate' => 21])
+        ->call('create')
+        ->assertHasFormErrors(['vat_rate']);
+
+    livewire(CreateInvoice::class)
+        ->fillForm($form)
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $invoice = Invoice::query()->sole();
+
+    expect((float) $invoice->total)->toBe(100.0)
+        ->and($invoice->vat_regime)->toBe(VatRegime::NotRegistered)
+        ->and($invoice->vat_note)->not->toBeNull()
+        ->and($invoice->issuer)->not->toBeNull();
 });
 
 it('transitions an invoice from draft to sent to paid', function () {

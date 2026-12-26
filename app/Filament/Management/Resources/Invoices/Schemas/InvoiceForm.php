@@ -7,6 +7,8 @@ namespace App\Filament\Management\Resources\Invoices\Schemas;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\Website;
+use App\Support\BillingIdentity;
+use Carbon\CarbonInterface;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -50,7 +52,7 @@ final class InvoiceForm
                                 ->default(now())
                                 ->required(),
                             DatePicker::make('due_date')
-                                ->default(now()->addDays(14))
+                                ->default(fn (): CarbonInterface => Invoice::defaultDueDate())
                                 ->required(),
                             Select::make('status')
                                 ->options(InvoiceStatus::class)
@@ -92,7 +94,11 @@ final class InvoiceForm
                             TextInput::make('vat_rate')
                                 ->label('VAT %')
                                 ->numeric()
-                                ->default(21)
+                                ->default(fn (): float => BillingIdentity::vatRate())
+                                ->minValue(0)
+                                // No more than the invoice's own regime allows: without
+                                // a VAT registration there is no VAT to charge.
+                                ->maxValue(fn (?Invoice $record): float => $record?->vat_regime->rate() ?? BillingIdentity::vatRate())
                                 ->required()
                                 ->live(onBlur: true),
                             TextInput::make('totals_preview')

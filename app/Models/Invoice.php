@@ -8,6 +8,7 @@ use App\Enums\InvoiceStatus;
 use App\Enums\VatRegime;
 use App\Support\BillingIdentity;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Database\Factories\InvoiceFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -73,16 +74,32 @@ final class Invoice extends Model
      */
     public static function openDraftFor(Client $client, ?Website $website = null, array $attributes = []): self
     {
-        $regime = BillingIdentity::regime();
-        $terms = BillingIdentity::paymentTermsDays() ?: self::FALLBACK_PAYMENT_TERMS_DAYS;
-
-        return self::query()->create(array_merge([
+        return self::query()->create(array_merge(self::billingDefaults(), [
             'client_id' => $client->id,
             'website_id' => $website?->id,
             'number' => self::nextNumber(),
             'issue_date' => today(),
-            'due_date' => today()->addDays($terms),
+            'due_date' => self::defaultDueDate(),
             'status' => InvoiceStatus::Draft,
+        ], $attributes));
+    }
+
+    public static function defaultDueDate(): CarbonInterface
+    {
+        return today()->addDays(BillingIdentity::paymentTermsDays() ?: self::FALLBACK_PAYMENT_TERMS_DAYS);
+    }
+
+    /**
+     * Who is sending a new invoice and how it is taxed, from the billing
+     * settings. Shared by every way of opening an invoice, the form included.
+     *
+     * @return array<string, mixed>
+     */
+    public static function billingDefaults(): array
+    {
+        $regime = BillingIdentity::regime();
+
+        return [
             // A snapshot, not a live read: an invoice sent before the
             // Handelsregister entry existed has to keep printing without a
             // KvK number for the rest of its seven years.
@@ -90,7 +107,7 @@ final class Invoice extends Model
             'vat_regime' => $regime,
             'vat_rate' => $regime->rate(),
             'vat_note' => $regime->invoiceNote(),
-        ], $attributes));
+        ];
     }
 
     /**
