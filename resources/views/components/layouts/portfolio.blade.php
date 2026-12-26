@@ -78,8 +78,7 @@
     <link rel="apple-touch-icon" href="{{ asset('images/brand/apple-touch-icon.png') }}">
 
     {{-- Compiled stylesheet (Tailwind + portfolio components).
-         CSS only — the portfolio ships no bundled JS, and resources/js/app.js
-         is just axios, which nothing on this page uses. --}}
+         CSS only — the portfolio ships no bundled JS. --}}
     @vite('resources/css/app.css')
 
     {{-- Palette from Settings — the only styling that has to stay per-request. --}}

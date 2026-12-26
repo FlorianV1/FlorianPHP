@@ -6,7 +6,6 @@ use App\Filament\Portfolio\Widgets\ContentOverviewWidget;
 use App\Filament\Portfolio\Widgets\DashboardStatsWidget;
 use App\Filament\Portfolio\Widgets\PageViewsChart;
 use App\Filament\Portfolio\Widgets\RecentMessagesWidget;
-use App\Filament\Portfolio\Widgets\TopCountriesWidget;
 use App\Filament\Portfolio\Widgets\TopPagesWidget;
 use BackedEnum;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -44,22 +43,19 @@ class PortfolioDashboard extends BaseDashboard
             ContentOverviewWidget::class,
             PageViewsChart::class,
             TopPagesWidget::class,
-            TopCountriesWidget::class,
             RecentMessagesWidget::class,
         ];
     }
 
     /**
-     * Three columns on desktop: the stats, chart and content rows span the
-     * full width, while top pages, countries and recent messages each claim
-     * one column and sit side by side.
+     * Two columns on desktop: the stats, chart and content rows span the full
+     * width, while top pages and recent messages sit side by side.
      */
     public function getColumns(): int|array
     {
         return [
             'default' => 1,
-            'lg' => 3,
-            'xl' => 3,
+            'lg' => 2,
         ];
     }
 
