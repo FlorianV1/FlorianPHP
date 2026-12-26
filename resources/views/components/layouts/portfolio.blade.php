@@ -75,14 +75,6 @@
          sized for a browser tab and would look rough at 180px). --}}
     <link rel="apple-touch-icon" href="{{ asset('images/brand/apple-touch-icon.png') }}">
 
-    {{-- Fonts --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
-        rel="stylesheet"
-    >
-
     {{-- Compiled stylesheet (Tailwind + portfolio components).
          CSS only — the portfolio ships no bundled JS, and resources/js/app.js
          is just axios, which nothing on this page uses. --}}
