@@ -169,7 +169,7 @@ class PortfolioController extends Controller
             'page'       => $page,
             'ip'         => $ip,
             'user_agent' => substr($ua, 0, 255),
-            'referrer'   => $request->header('referer'),
+            'referrer'   => mb_substr(mb_scrub((string) $request->header('referer')), 0, 255) ?: null,
         ]);
     }
 
