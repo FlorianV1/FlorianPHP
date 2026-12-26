@@ -114,6 +114,8 @@ final class InvoicesTable
                     // TODO(next): accounting sync (Moneybird) — push via external_reference.
                 ]),
             ])
+            // The only bulk action is delete, so only drafts can be ticked.
+            ->checkIfRecordIsSelectableUsing(fn (Invoice $record): bool => $record->isDeletable())
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

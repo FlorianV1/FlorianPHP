@@ -165,6 +165,20 @@ final class Invoice extends Model
     }
 
     /**
+     * Only a draft may go: an invoice that went out has to be kept for seven
+     * years, and deleting the latest would hand its number to the next one.
+     */
+    public function isDeletable(): bool
+    {
+        return $this->status === InvoiceStatus::Draft;
+    }
+
+    protected static function booted(): void
+    {
+        self::deleting(fn (Invoice $invoice): bool => $invoice->isDeletable());
+    }
+
+    /**
      * Recompute subtotal, VAT, and total from the line items and persist.
      */
     public function recalculateTotals(): void

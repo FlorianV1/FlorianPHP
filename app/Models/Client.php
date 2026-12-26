@@ -79,6 +79,13 @@ final class Client extends Model
         return $this->hasMany(TimeEntry::class);
     }
 
+    protected static function booted(): void
+    {
+        // The foreign key cascades, so deleting a client would take their
+        // invoices along without the invoice's own guard ever running.
+        self::deleting(fn (Client $client): bool => $client->invoices()->doesntExist());
+    }
+
     /**
      * Value of logged work not yet attached to an invoice.
      */

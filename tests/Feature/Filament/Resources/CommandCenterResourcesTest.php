@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\InvoiceStatus;
 use App\Enums\VatRegime;
 use App\Filament\Management\Resources\Clients\Pages\CreateClient;
+use App\Filament\Management\Resources\Clients\Pages\EditClient;
 use App\Filament\Management\Resources\Clients\Pages\ListClients;
 use App\Filament\Management\Resources\Clients\Pages\ManageClientActivities;
 use App\Filament\Management\Resources\Clients\Pages\ManageClientContacts;
@@ -13,6 +14,7 @@ use App\Filament\Management\Resources\Clients\Pages\ManageClientRetainers;
 use App\Filament\Management\Resources\Clients\Pages\ManageClientWebsites;
 use App\Filament\Management\Resources\Clients\Pages\ViewClient;
 use App\Filament\Management\Resources\Invoices\Pages\CreateInvoice;
+use App\Filament\Management\Resources\Invoices\Pages\EditInvoice;
 use App\Filament\Management\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Management\Resources\Retainers\Pages\CreateRetainer;
 use App\Filament\Management\Resources\Retainers\Pages\ListRetainers;
@@ -179,4 +181,30 @@ it('duplicates an invoice as a new draft', function () {
         ->and($copy->number)->not->toBe($invoice->number)
         ->and($copy->lines()->count())->toBe(1)
         ->and((float) $copy->total)->toBe(121.0);
+});
+
+it('only deletes invoices that never went out', function () {
+    $sent = Invoice::factory()->sent()->create();
+    $draft = Invoice::factory()->draft()->create();
+
+    livewire(EditInvoice::class, ['record' => $sent->id])->assertActionHidden('delete');
+    livewire(EditInvoice::class, ['record' => $draft->id])->callAction('delete');
+
+    $sent->delete();
+
+    expect(Invoice::query()->pluck('id')->all())->toBe([$sent->id]);
+});
+
+it('keeps a client that has invoices', function () {
+    $client = Client::factory()->has(Invoice::factory())->create();
+    $prospect = Client::factory()->create();
+
+    livewire(EditClient::class, ['record' => $client->id])->assertActionHidden('delete');
+    livewire(ListClients::class)
+        ->loadTable()
+        ->selectTableRecords([$client->id, $prospect->id])
+        ->callAction(TestAction::make('delete')->table()->bulk());
+
+    expect(Client::query()->pluck('id')->all())->toBe([$client->id])
+        ->and(Invoice::query()->count())->toBe(1);
 });
