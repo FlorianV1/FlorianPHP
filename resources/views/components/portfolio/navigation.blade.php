@@ -12,6 +12,11 @@
 
     $links = collect($navbarLinks ?: Settings::get('navbar_links', []))
         ->filter(fn ($link) => ($link['enabled'] ?? true))
+        // The stored links are homepage anchors; a page that passes no links of
+        // its own (a case study) has to send visitors back there.
+        ->map(fn ($link) => ! $navbarLinks && str_starts_with($link['url'] ?? '', '#')
+            ? [...$link, 'url' => route('home') . $link['url']]
+            : $link)
         ->values();
 
     $statusText = $profile->status_text ?? 'available for projects';
@@ -21,7 +26,7 @@
     <div class="site-nav__inner">
 
         {{-- Left: brand --}}
-        <a href="#top" class="site-nav__brand">
+        <a href="{{ request()->routeIs('home') ? '#top' : route('home') }}" class="site-nav__brand">
             <span class="site-nav__brand-prefix">{{ $brandPrefix }}</span>{{ $brandText }}
         </a>
 
