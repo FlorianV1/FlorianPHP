@@ -14,11 +14,11 @@ beforeEach(function () {
     Mail::fake();
     Profile::query()->delete();
     Profile::create([
-        'name'       => 'Florian',
-        'role'       => 'Developer',
-        'tagline'    => 'Builder',
-        'subtitle'   => 'Web dev',
-        'email'      => 'florian@example.com',
+        'name' => 'Florian',
+        'role' => 'Developer',
+        'tagline' => 'Builder',
+        'subtitle' => 'Web dev',
+        'email' => 'florian@example.com',
         'about_text' => 'About me.',
     ]);
 });
@@ -26,8 +26,8 @@ beforeEach(function () {
 function submit(array $overrides = [])
 {
     $payload = array_merge([
-        'name'    => 'Jane Developer',
-        'email'   => 'jane@example.com',
+        'name' => 'Jane Developer',
+        'email' => 'jane@example.com',
         'message' => 'Hi Florian, I really enjoyed your portfolio and would love to collaborate.',
         'website' => '',            // honeypot left blank
         'form_ts' => time() - 10,   // filled the form 10s ago

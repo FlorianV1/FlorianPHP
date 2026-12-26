@@ -40,17 +40,17 @@ class PortfolioController extends Controller
 
         // THEME / COLORS
         $colors = Settings::get('custom_colors', [
-            'app_bg'         => '#0E0E10',
-            'surface'        => '#111418',
-            'accent'         => '#4A9FFF',
-            'accent_hover'   => '#2D7CE8',
-            'text_primary'   => '#E7EAF0',
+            'app_bg' => '#0E0E10',
+            'surface' => '#111418',
+            'accent' => '#4A9FFF',
+            'accent_hover' => '#2D7CE8',
+            'text_primary' => '#E7EAF0',
             'text_secondary' => '#A8ACB3',
-            'text_muted'     => '#6F737A',
+            'text_muted' => '#6F737A',
         ]);
 
-        $overlay           = Settings::get('overlay', 'none');
-        $overlayIntensity  = Settings::get('overlay_intensity', 50);
+        $overlay = Settings::get('overlay', 'none');
+        $overlayIntensity = Settings::get('overlay_intensity', 50);
 
         // SECTIONS ORDER – if nothing saved yet, use a default
         $sectionsOrder = Settings::get('sections_order', null);
@@ -76,20 +76,20 @@ class PortfolioController extends Controller
         ]);
 
         return view('portfolio', [
-            'profile'          => $profile,
-            'nowItems'         => $nowItems,
-            'projects'         => $projects,
-            'experiences'      => $experiences,
-            'education'        => $education,
-            'skills'           => $skills,
-            'services'         => $services,
-            'testimonials'     => $testimonials,
-            'stats'            => $stats,
-            'colors'           => $colors,
-            'overlay'          => $overlay,
+            'profile' => $profile,
+            'nowItems' => $nowItems,
+            'projects' => $projects,
+            'experiences' => $experiences,
+            'education' => $education,
+            'skills' => $skills,
+            'services' => $services,
+            'testimonials' => $testimonials,
+            'stats' => $stats,
+            'colors' => $colors,
+            'overlay' => $overlay,
             'overlayIntensity' => $overlayIntensity,
-            'sectionsOrder'    => $sectionsOrder,
-            'navbarLinks'      => $navbarLinks,
+            'sectionsOrder' => $sectionsOrder,
+            'navbarLinks' => $navbarLinks,
         ]);
     }
 
@@ -104,9 +104,9 @@ class PortfolioController extends Controller
         $this->trackPageView($request, '/nl');
 
         return view('nl', [
-            'profile'  => Profile::first(),
+            'profile' => Profile::first(),
             'projects' => Project::posted()->ordered()->get(),
-            'colors'   => Settings::get('custom_colors', []),
+            'colors' => Settings::get('custom_colors', []),
         ]);
     }
 
@@ -118,7 +118,7 @@ class PortfolioController extends Controller
 
         return view('privacy', [
             'profile' => Profile::first(),
-            'colors'  => Settings::get('custom_colors', []),
+            'colors' => Settings::get('custom_colors', []),
         ]);
     }
 
@@ -130,20 +130,20 @@ class PortfolioController extends Controller
     {
         abort_unless($project->hasCaseStudy(), Response::HTTP_NOT_FOUND);
 
-        $this->trackPageView($request, '/work/' . $project->slug);
+        $this->trackPageView($request, '/work/'.$project->slug);
 
         $profile = Profile::first();
 
         return view('case-study', [
-            'profile'      => $profile,
-            'project'      => $project,
+            'profile' => $profile,
+            'project' => $project,
             'testimonials' => $project->testimonials()->where('is_active', true)->orderBy('sort_order')->get(),
-            'related'      => Project::posted()
+            'related' => Project::posted()
                 ->whereKeyNot($project->getKey())
                 ->ordered()
                 ->take(3)
                 ->get(),
-            'colors'       => Settings::get('custom_colors', []),
+            'colors' => Settings::get('custom_colors', []),
         ]);
     }
 
@@ -178,17 +178,17 @@ class PortfolioController extends Controller
         }
 
         PageView::create([
-            'page'       => $page,
-            'visitor'    => PageView::visitorHash($ip, $ua),
-            'referrer'   => mb_substr(mb_scrub((string) $request->header('referer')), 0, 255) ?: null,
+            'page' => $page,
+            'visitor' => PageView::visitorHash($ip, $ua),
+            'referrer' => mb_substr(mb_scrub((string) $request->header('referer')), 0, 255) ?: null,
         ]);
     }
 
     public function submitContact(Request $request)
     {
         $validated = $request->validate([
-            'name'    => 'required|string|max:255',
-            'email'   => 'required|email|max:255',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
             'message' => 'required|string|max:5000',
         ]);
 
@@ -225,7 +225,7 @@ class PortfolioController extends Controller
         // 2. Time-trap — bots submit near-instantly. Require a few seconds
         //    on the page (and reject absurdly stale/forged timestamps).
         $renderedAt = (int) $request->input('form_ts', 0);
-        $elapsed    = time() - $renderedAt;
+        $elapsed = time() - $renderedAt;
         if ($renderedAt <= 0 || $elapsed < 3 || $elapsed > 86400) {
             return true;
         }
@@ -234,19 +234,19 @@ class PortfolioController extends Controller
         //    a link or two is fine. A pile of links, a link in the name, or a
         //    domain ending that only ever shows up in blasts is not.
         $message = (string) ($data['message'] ?? '');
-        $name    = (string) ($data['name'] ?? '');
+        $name = (string) ($data['name'] ?? '');
 
         $linkPattern = '~(?:https?://|www\.)\S+~i';
         if (preg_match_all($linkPattern, $message) > 2 || preg_match($linkPattern, $name)) {
             return true;
         }
 
-        if (preg_match('~\b[a-z0-9-]+\.(link|top|xyz|casino|bet|win|loan)\b~i', $message . ' ' . $name)) {
+        if (preg_match('~\b[a-z0-9-]+\.(link|top|xyz|casino|bet|win|loan)\b~i', $message.' '.$name)) {
             return true;
         }
 
         // 4. Common spam keywords seen in these blasts.
-        if (preg_match('~\b(jackpot|casino|crypto|viagra|cialis|\$\d[\d,]{3,}|bit\.ly|tinyurl|forex|binary option|sex|porn|escort)\b~i', $message . ' ' . $name)) {
+        if (preg_match('~\b(jackpot|casino|crypto|viagra|cialis|\$\d[\d,]{3,}|bit\.ly|tinyurl|forex|binary option|sex|porn|escort)\b~i', $message.' '.$name)) {
             return true;
         }
 
