@@ -108,3 +108,23 @@ it('serves a robots.txt that points at the sitemap', function () {
     expect($robots)->toContain('Sitemap:')
         ->and($robots)->toContain('sitemap.xml');
 });
+
+it('falls back to the brand share image', function () {
+    $this->get('/')
+        ->assertSee('property="og:image" content="' . asset('images/brand/og.png') . '"', false)
+        ->assertSee('content="summary_large_image"', false);
+
+    expect(public_path('images/brand/og.png'))->toBeFile();
+});
+
+it('describes a case study as an article with breadcrumbs', function () {
+    $project = Project::create([
+        'title' => 'Booking </script> Platform', 'description' => 'a', 'is_posted' => true,
+        'tech_stack' => [], 'case_study_body' => '<p>Body</p>',
+    ]);
+
+    $html = $this->get(route('case-study', $project))->assertOk()->getContent();
+    preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $html, $m);
+
+    expect(array_column(json_decode($m[1], true)['@graph'], '@type'))->toBe(['Article', 'BreadcrumbList']);
+});

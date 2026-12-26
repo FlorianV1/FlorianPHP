@@ -5,6 +5,7 @@
     'image' => null,
     'type' => 'website',
     'person' => null,
+    'schema' => null,
 ])
 
 @php
@@ -14,9 +15,9 @@
     $canonical ??= url()->current();
 
     $ogImage = $image ?: SiteBranding::get('og_image');
-    if ($ogImage && ! str_starts_with($ogImage, 'http')) {
-        $ogImage = url(Storage::url($ogImage));
-    }
+    $ogImage = $ogImage
+        ? (str_starts_with($ogImage, 'http') ? $ogImage : url(Storage::url($ogImage)))
+        : asset('images/brand/og.png');
 
     $description = trim((string) $description);
 @endphp
@@ -30,18 +31,18 @@
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:url" content="{{ $canonical }}">
 <meta property="og:site_name" content="{{ SiteBranding::get('full_name') }}">
-@if($ogImage)
-    <meta property="og:image" content="{{ $ogImage }}">
+<meta property="og:locale" content="{{ app()->getLocale() === 'nl' ? 'nl_NL' : 'en_US' }}">
+<meta property="og:image" content="{{ $ogImage }}">
+@unless($image)
+    {{-- Project screenshots come in any size; only the share image is known. --}}
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-@endif
+@endunless
 
-<meta name="twitter:card" content="{{ $ogImage ? 'summary_large_image' : 'summary' }}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $title }}">
 <meta name="twitter:description" content="{{ $description }}">
-@if($ogImage)
-    <meta name="twitter:image" content="{{ $ogImage }}">
-@endif
+<meta name="twitter:image" content="{{ $ogImage }}">
 
 @if($person)
     @php
@@ -65,5 +66,9 @@
             'sameAs' => $sameAs ?: null,
         ]);
     @endphp
-    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endif
+
+@if($schema)
+    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', ...$schema], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endif

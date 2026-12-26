@@ -14,4 +14,9 @@
     :testimonials="$testimonials"
     :stats="$stats"
     :seoPerson="$profile"
+    :seoSchema="[
+        '@type' => 'WebSite',
+        'name' => App\Support\SiteBranding::get('full_name'),
+        'url' => route('home'),
+    ]"
 />

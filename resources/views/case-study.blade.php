@@ -4,6 +4,27 @@
     $metaTitle = $project->meta_title ?: $project->title . ' — case study';
     $metaDescription = $project->meta_description ?: $project->outcome ?: $project->description;
     $shots = collect($project->screenshots ?? []);
+
+    $author = ['@type' => 'Person', 'name' => App\Support\SiteBranding::get('full_name'), 'url' => route('home')];
+    $schema = ['@graph' => [
+        array_filter([
+            '@type' => 'Article',
+            'headline' => $metaTitle,
+            'description' => $metaDescription,
+            'url' => route('case-study', $project),
+            'image' => $shots->isNotEmpty() ? url(Storage::url($shots->first())) : null,
+            'datePublished' => $project->created_at?->toIso8601String(),
+            'dateModified' => $project->updated_at?->toIso8601String(),
+            'author' => $author,
+        ]),
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $project->title],
+            ],
+        ],
+    ]];
 @endphp
 
 <x-layouts.portfolio
@@ -13,6 +34,7 @@
     :seoDescription="$metaDescription"
     seoType="article"
     :seoImage="$shots->first()"
+    :seoSchema="$schema"
 >
     <article class="case">
         <header class="case__header">

@@ -18,6 +18,7 @@
     'seoType' => 'website',
     'seoImage' => null,
     'seoPerson' => null,
+    'seoSchema' => null,
 ])
 
 @php
@@ -50,6 +51,7 @@
         :type="$seoType"
         :image="$seoImage"
         :person="$seoPerson"
+        :schema="$seoSchema"
     />
 
     {{-- Bugsnag: only when a browser key is configured --}}
