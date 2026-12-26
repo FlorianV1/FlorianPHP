@@ -21,6 +21,7 @@ use App\Filament\Management\Resources\Retainers\Pages\ListRetainers;
 use App\Filament\Management\Resources\Websites\Pages\CreateWebsite;
 use App\Filament\Management\Resources\Websites\Pages\ListWebsites;
 use App\Filament\Management\Resources\Websites\Pages\ViewWebsite;
+use App\Filament\Management\Widgets\RevenueChartWidget;
 use App\Models\Client;
 use App\Models\Contact;
 use App\Models\Invoice;
@@ -212,4 +213,29 @@ it('keeps a client that has invoices', function () {
 
     expect(Client::query()->pluck('id')->all())->toBe([$client->id])
         ->and(Invoice::query()->count())->toBe(1);
+});
+
+it('dates a payment set through the form and leaves credited invoices out of paid revenue', function () {
+    $invoice = Invoice::factory()->sent()->create(['issue_date' => today()]);
+    $invoice->lines()->create(['description' => 'Line', 'quantity' => 1, 'unit_price' => 100]);
+    $invoice->recalculateTotals();
+
+    livewire(EditInvoice::class, ['record' => $invoice->id])
+        ->fillForm(['status' => InvoiceStatus::Paid])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($invoice->refresh()->paid_at)->not->toBeNull();
+
+    $paidThisMonth = function (): float {
+        $data = (fn (): array => $this->getData())->call(livewire(RevenueChartWidget::class)->instance());
+
+        return (float) last($data['datasets'][1]['data']);
+    };
+
+    expect($paidThisMonth())->toBe(121.0);
+
+    $invoice->update(['status' => InvoiceStatus::Credited]);
+
+    expect($paidThisMonth())->toBe(0.0);
 });

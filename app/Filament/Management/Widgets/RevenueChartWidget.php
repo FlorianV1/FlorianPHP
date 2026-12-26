@@ -68,7 +68,7 @@ final class RevenueChartWidget extends ChartWidget
             ->get(['issue_date', 'total']);
 
         $paid = Invoice::query()
-            ->whereNotNull('paid_at')
+            ->where('status', InvoiceStatus::Paid)
             ->whereDate('paid_at', '>=', $start)
             ->get(['paid_at', 'total']);
 

@@ -175,6 +175,13 @@ final class Invoice extends Model
 
     protected static function booted(): void
     {
+        // The form can set the status directly, without the "mark paid" button.
+        self::saving(function (Invoice $invoice): void {
+            if ($invoice->status === InvoiceStatus::Paid) {
+                $invoice->paid_at ??= now();
+            }
+        });
+
         self::deleting(fn (Invoice $invoice): bool => $invoice->isDeletable());
     }
 
